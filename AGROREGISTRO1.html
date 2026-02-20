@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>AgroRegistro</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    .hidden { display: none; }
+    .card { border: 1px solid #ccc; padding: 10px; margin: 10px; display: inline-block; }
+    .form { margin-top: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    .login-box { background: #f0f0f0; padding: 30px; border-radius: 8px; width: 300px; margin: auto; margin-top: 100px; }
+    input { width: 100%; padding: 8px; margin: 8px 0; }
+    button { padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #45a049; }
+  </style>
+</head>
+<body>
+
+  <!-- Interfaz de Entrada -->
+  <div id="login" class="login-box">
+    <h2>AgroRegistro 🐄</h2>
+    <input type="text" id="usuario" placeholder="Usuario">
+    <input type="password" id="clave" placeholder="Contraseña">
+    <button onclick="login()">Entrar</button>
+    <p id="error" style="color:red;"></p>
+  </div>
+
+  <!-- Sistema Principal -->
+  <div id="sistema" class="hidden">
+    <h1>AgroRegistro 🐄</h1>
+
+    <!-- Dashboard -->
+    <div class="card">Total Animales: <span id="totalAnimales">0</span></div>
+    <div class="card">Vacunas pendientes: <span id="vacunasPendientes">0</span></div>
+    <div class="card">Próximos Partos: <span id="partosPendientes">0</span></div>
+    <div class="card">Desparasitaciones: <span id="desparasitacionesPendientes">0</span></div>
+
+    <!-- Registro de Animales -->
+    <div class="form">
+      <h2>Agregar Animal</h2>
+      <form>
+        Código: <input type="text" id="codigo"><br>
+        Especie: <input type="text" id="especie"><br>
+        Raza: <input type="text" id="raza"><br>
+        Sexo: <select id="sexo"><option>Macho</option><option>Hembra</option></select><br>
+        Fecha Nacimiento: <input type="date" id="fechaNac"><br>
+        Peso Actual: <input type="number" id="peso"><br>
+        Estado: <select id="estado"><option>Activo</option><option>Vendido</option><option>Fallecido</option></select><br>
+        <button type="button" onclick="registrarAnimal()">Guardar</button>
+      </form>
+    </div>
+
+    <!-- Historial Sanitario -->
+    <h2>Historial Sanitario 💉</h2>
+    <form>
+      Código Animal: <input type="text" id="codigoVacuna"><br>
+      Tipo de vacuna: <input type="text" id="tipoVacuna"><br>
+      Fecha aplicada: <input type="date" id="fechaVacuna"><br>
+      Próxima fecha: <input type="date" id="proximaVacuna"><br>
+      <button type="button" onclick="registrarVacuna()">Guardar Vacuna</button>
+    </form>
+    <table id="tablaVacunas">
+      <tr><th>Código</th><th>Tipo</th><th>Fecha</th><th>Próxima</th></tr>
+    </table>
+
+    <!-- Historial Reproductivo -->
+    <h2>Historial Reproductivo 🐄</h2>
+    <form>
+      Código Animal: <input type="text" id="codigoParto"><br>
+      Fecha del parto: <input type="date" id="fechaParto"><br>
+      Número de crías: <input type="number" id="numCrias"><br>
+      Estado de la cría: <input type="text" id="estadoCria"><br>
+      Próxima fecha estimada: <input type="date" id="proximaParto"><br>
+      <button type="button" onclick="registrarParto()">Guardar Parto</button>
+    </form>
+    <table id="tablaPartos">
+      <tr><th>Código</th><th>Fecha</th><th>Crías</th><th>Estado</th><th>Próxima</th></tr>
+    </table>
+
+    <!-- Control de Peso -->
+    <h2>Control de Peso 📊</h2>
+    <form>
+      Código Animal: <input type="text" id="codigoPeso"><br>
+      Fecha: <input type="date" id="fechaPeso"><br>
+      Peso: <input type="number" id="pesoRegistro"><br>
+      Observaciones: <input type="text" id="obsPeso"><br>
+      <button type="button" onclick="registrarPeso()">Guardar Peso</button>
+    </form>
+    <table id="tablaPesos">
+      <tr><th>Código</th><th>Fecha</th><th>Peso</th><th>Observaciones</th></tr>
+    </table>
+  </div>
+
+  <script>
+    // Login
+    function login() {
+      const usuario = document.getElementById("usuario").value;
+      const clave = document.getElementById("clave").value;
+      if(usuario === "admin" && clave === "1234") {
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("sistema").classList.remove("hidden");
+      } else {
+        document.getElementById("error").innerText = "Usuario o contraseña incorrectos ❌";
+      }
+    }
+
+    // Datos
+    let animales = [], vacunas = [], partos = [], pesos = [];
+
+    function registrarAnimal() {
+      const animal = {
+        codigo: document.getElementById("codigo").value,
+        especie: document.getElementById("especie").value,
+        raza: document.getElementById("raza").value,
+        sexo: document.getElementById("sexo").value,
+        fechaNac: document.getElementById("fechaNac").value,
+        peso: document.getElementById("peso").value,
+        estado: document.getElementById("estado").value
+      };
+      animales.push(animal);
+      document.getElementById("totalAnimales").innerText = animales.length;
+      alert("Animal registrado correctamente ✅");
+    }
+
+    function registrarVacuna() {
+      const vacuna = {
+        codigo: document.getElementById("codigoVacuna").value,
+        tipo: document.getElementById("tipoVacuna").value,
+        fecha: document.getElementById("fechaVacuna").value,
+        proxima: document.getElementById("proximaVacuna").value
+      };
+      vacunas.push(vacuna);
+      actualizarVacunas();
+    }
+
+    function actualizarVacunas() {
+      const tabla = document.getElementById("tablaVacunas");
+      tabla.innerHTML = "<tr><th>Código</th><th>Tipo</th><th>Fecha</th><th>Próxima</th></tr>";
+      vacunas.forEach(v => {
+        tabla.innerHTML += `<tr><td>${v.codigo}</td><td>${v.tipo}</td><td>${v.fecha}</td><td>${v.proxima}</td></tr>`;
+      });
+    }
+
+    function registrarParto() {
+      const parto = {
+        codigo: document.getElementById("codigoParto").value,
+        fecha: document.getElementById("fechaParto").value,
+        crias: document.getElementById("numCrias").value,
+        estado: document.getElementById("estadoCria").value,
+        proxima: document.getElementById("proximaParto").value
+      };
+      partos.push(parto);
+      actualizarPartos();
+    }
+
+    function actualizarPartos() {
+      const tabla = document.getElementById("tablaPartos");
+      tabla.innerHTML = "<tr><th>Código</th><th>Fecha</th><th>Crías</th><th>Estado</th><th>Próxima</th></tr>";
+      partos.forEach(p => {
+        tabla.innerHTML += `<tr><td>${p.codigo}</td><td>${p.fecha}</td><td>${p.crias}</td><td>${p.estado}</td><td>${p.proxima}</td></tr>`;
+      });
+    }
+
+        function registrarPeso() {
+      const peso = {
+        codigo: document.getElementById("codigoPeso").value,
+        fecha: document.getElementById("fechaPeso").value,
+        peso: document.getElementById("pesoRegistro").value,
+        obs: document.getElementById("obsPeso").value
+      };
+      pesos.push(peso);
+      actualizarPesos();
+    }
+
+    function actualizarPesos() {
+      const tabla = document.getElementById("tablaPesos");
+      tabla.innerHTML = "<tr><th>Código</th><th>Fecha</th><th>Peso</th><th>Observaciones</th></tr>";
+      pesos.forEach(p => {
+        tabla.innerHTML += `<tr>
+          <td>${p.codigo}</td><td>${p.fecha}</td><td>${p.peso}</td><td>${p.obs}</td>
+        </tr>`;
+      });
+    }
+  </script>
+</body>
+</html>
+      
